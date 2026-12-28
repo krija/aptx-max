@@ -193,11 +193,43 @@ public final class AptxUserService extends Binder {
     }
 
     private static String applyMaxCodec() throws Exception {
-        return runWithA2dp(true);
+        String result = runWithA2dp(true);
+        scheduleWatchdog();
+        return result;
     }
 
     private static String checkCurrentCodec() throws Exception {
         return runWithA2dp(false);
+    }
+
+    // --- watchdog: re-apply once a few seconds later, in case the firmware reverts the codec ---
+    private static android.os.HandlerThread wdThread;
+    private static android.os.Handler wdHandler;
+
+    private static synchronized android.os.Handler watchdog() {
+        if (wdHandler == null) {
+            wdThread = new android.os.HandlerThread("aptx-wd");
+            wdThread.start();
+            wdHandler = new android.os.Handler(wdThread.getLooper());
+        }
+        return wdHandler;
+    }
+
+    private static void scheduleWatchdog() {
+        try {
+            android.os.Handler handler = watchdog();
+            handler.removeCallbacksAndMessages(null);
+            handler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        runWithA2dp(true);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }, 4000L);
+        } catch (Throwable ignored) {
+        }
     }
 
     private static String runWithA2dp(final boolean apply) throws Exception {

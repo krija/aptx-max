@@ -15,30 +15,39 @@ It reads `BluetoothCodecStatus`, takes the `mCodecsSelectableCapabilities` list 
 7. LC3/Opus;
 8. AAC/SBC.
 
+Within the chosen codec it also requests the highest selectable sample rate and bit depth.
+
 Important: the app does not fake vendor bits and does not conjure `aptX Lossless` out of thin air. If the firmware or the headphones do not expose Lossless as an available mode, the best mode from the real selectable list is chosen. On a tested Meizu 21 + Xiaomi Buds 5 Pro the firmware reported a maximum of `aptX Adaptive / 96 kHz / 24-bit / stereo`.
 
-## Languages and appearance
+## Features
 
-- **Localized** into English, Slovak and Russian — the UI follows the device language (defaults to English for other languages).
+- **Best-codec selection** with the highest sample rate / bit depth the device actually offers.
+- **Auto-apply on connect** (optional) — a Shizuku daemon re-applies the best codec automatically whenever A2DP headphones connect. Toggle it with the switch in the app.
+- **Watchdog** — a few seconds after each apply it re-applies once, in case the firmware reverts the codec.
+- **Quick Settings tile** — apply the best codec with one tap, without opening the app.
+- **Auto-check on launch** — the current codec is shown when you open the app; tap the log to copy it to the clipboard.
+- **Localized** into English, Slovak and Russian — follows the device language (defaults to English).
 - **Dark / light theme** follows the system switch (native `DeviceDefault` look).
 - Adaptive launcher icon (with a monochrome/themed variant).
 
+> The auto-apply daemon runs while Shizuku is alive. After a reboot (especially ADB/wireless Shizuku), start Shizuku and open the app once to re-arm it.
+
 ## Installation
 
-A ready-made APK is in `releases/aptx-max.apk`.
+A ready-made APK is at `aptx-max.apk` in the repository root.
 
 1. Install Shizuku.
 2. Start Shizuku via ADB or root.
-3. Install `releases/aptx-max.apk`.
-4. Open `aptX Max`, grant the Shizuku permission and tap `Enable best codec`.
+3. Install `aptx-max.apk`.
+4. Open `aptX Max`, grant the Shizuku permission and tap `Enable best codec` (or add the Quick Settings tile, or turn on auto-apply).
 
 ## Build
 
 ### GitHub Actions (any platform)
 
-The repository ships a workflow at `.github/workflows/build.yml`. Run it manually from the **Actions** tab (`workflow_dispatch`) or let it run on push. It sets up the Android SDK, builds and signs the APK, and uploads it as the `aptx-max` artifact (containing `releases/aptx-max.apk` and `build/set-a2dp-codec.dex`).
+The repository ships a workflow at `.github/workflows/build.yml`. Run it manually from the **Actions** tab (`workflow_dispatch`) or let it run on push. It sets up the Android SDK, builds and signs the APK, uploads it as the `aptx-max` artifact, and commits `aptx-max.apk` to the repository root (replacing the previous one).
 
-> On a fork, enable Actions first in the **Actions** tab ("I understand my workflows, enable them").
+> On a fork: enable Actions first (**Actions** tab → "I understand my workflows, enable them"), and allow Actions to push (**Settings → Actions → General → Workflow permissions → Read and write permissions**).
 
 ### Local (Windows)
 
@@ -59,9 +68,9 @@ Outputs:
 
 - `build/aptx-max.apk`;
 - `build/set-a2dp-codec.dex`;
-- an updated `releases/aptx-max.apk`.
+- `aptx-max.apk` in the repository root.
 
-The APK is signed with the debug key from `signing/debug.keystore`. That key is in the repository only for reproducible test builds and for updating over the APK in `releases/`; a production release needs a separate private key.
+The APK is signed with the debug key from `signing/debug.keystore`. That key is in the repository only for reproducible test builds and for updating over the existing APK; a production release needs a separate private key.
 
 ## ADB helper
 
