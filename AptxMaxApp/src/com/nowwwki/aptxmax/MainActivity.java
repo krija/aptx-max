@@ -22,7 +22,6 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import rikka.shizuku.Shizuku;
 
@@ -304,7 +303,7 @@ public final class MainActivity extends Activity {
             return;
         }
         cm.setPrimaryClip(ClipData.newPlainText("aptX Max", logView.getText().toString()));
-        Toast.makeText(this, getString(R.string.copied), Toast.LENGTH_SHORT).show();
+        // Android 13+ shows its own clipboard confirmation, so no extra toast here.
     }
 
     private boolean ensureReady(int transaction) {

@@ -25,7 +25,7 @@ public final class ApplyTileService extends TileService {
         super.onStartListening();
         Tile tile = getQsTile();
         if (tile != null) {
-            tile.setState(Tile.STATE_INACTIVE);
+            tile.setState(Tile.STATE_ACTIVE);
             tile.setLabel(getString(R.string.tile_label));
             tile.updateTile();
         }
