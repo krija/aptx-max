@@ -35,10 +35,13 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
       - name: Install SDK packages
         run: |
-          sdkmanager --install "platform-tools" \
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install \
             "platforms;${PLATFORM_API}" \
             "build-tools;${BUILD_TOOLS_VERSION}"
 
