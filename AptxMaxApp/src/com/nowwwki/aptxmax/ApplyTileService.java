@@ -8,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Parcel;
+import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 import android.widget.Toast;
 
@@ -18,6 +19,17 @@ public final class ApplyTileService extends TileService {
     private static final int TRANSACTION_APPLY_MAX = IBinder.FIRST_CALL_TRANSACTION;
 
     private IBinder userService;
+
+    @Override
+    public void onStartListening() {
+        super.onStartListening();
+        Tile tile = getQsTile();
+        if (tile != null) {
+            tile.setState(Tile.STATE_INACTIVE);
+            tile.setLabel(getString(R.string.tile_label));
+            tile.updateTile();
+        }
+    }
 
     private final ServiceConnection connection = new ServiceConnection() {
         @Override

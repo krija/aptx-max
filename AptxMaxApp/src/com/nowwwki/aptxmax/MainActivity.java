@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.Parcel;
@@ -222,15 +223,20 @@ public final class MainActivity extends Activity {
         logView.setTextColor(getColor(R.color.text_log));
         logView.setPadding(dp(12), dp(12), dp(12), dp(12));
         logView.setText(getString(R.string.log_intro));
-        logView.setOnClickListener(new View.OnClickListener() {
+        logView.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
-            public void onClick(View view) {
+            public boolean onLongClick(View view) {
                 copyLog();
+                return true;
             }
         });
 
         ScrollView scrollView = new ScrollView(this);
-        scrollView.setBackgroundColor(getColor(R.color.bg_card));
+        GradientDrawable logBg = new GradientDrawable();
+        logBg.setColor(getColor(R.color.bg_card));
+        logBg.setCornerRadius(dp(16));
+        scrollView.setBackground(logBg);
+        scrollView.setClipToOutline(true);
         scrollView.addView(logView);
         LinearLayout.LayoutParams logParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
