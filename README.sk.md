@@ -34,18 +34,18 @@ Dôležité: aplikácia nepodvrhuje vendor-bity a nevytvára `aptX Lossless` z n
 
 ## Inštalácia
 
-Hotový APK je v koreňovom priečinku repozitára ako `aptx-max.apk`.
+Hotový APK je v priečinku `releases/` ako `releases/aptx-max.apk`.
 
 1. Nainštaluj Shizuku.
 2. Spusti Shizuku cez ADB alebo root.
-3. Nainštaluj `aptx-max.apk`.
+3. Nainštaluj `releases/aptx-max.apk`.
 4. Otvor `aptX Max`, udeľ povolenie Shizuku a ťukni na `Zapnúť najlepší kodek` (alebo pridaj Quick Settings dlaždicu, prípadne zapni auto-aplikáciu).
 
 ## Zostavenie
 
 ### GitHub Actions (ľubovoľná platforma)
 
-Repozitár obsahuje workflow `.github/workflows/build.yml`. Spusti ho ručne v záložke **Actions** (`workflow_dispatch`) alebo necháš bežať pri push-i. Nastaví Android SDK, zostaví a podpíše APK, nahrá ho ako artefakt `aptx-max` a **commitne `aptx-max.apk` do koreňa repozitára** (predchádzajúci prepíše).
+Repozitár obsahuje workflow `.github/workflows/build.yml`. Spusti ho ručne v záložke **Actions** (`workflow_dispatch`) alebo necháš bežať pri push-i. Nastaví Android SDK, zostaví a podpíše APK, nahrá ho ako artefakt `aptx-max` a **commitne `releases/aptx-max.apk` do repozitára** (predchádzajúci prepíše).
 
 > Na forku: najprv povoľ Actions (záložka **Actions** → „I understand my workflows, enable them") a povoľ Actions push (**Settings → Actions → General → Workflow permissions → Read and write permissions**).
 
@@ -68,7 +68,7 @@ Výstupy:
 
 - `build/aptx-max.apk`;
 - `build/set-a2dp-codec.dex`;
-- `aptx-max.apk` v koreni repozitára.
+- `releases/aptx-max.apk` v repozitári.
 
 APK sa podpisuje debug-kľúčom z `signing/debug.keystore`. Ten kľúč je v repozitári len pre reprodukovateľné testovacie zostavenia a pre aktualizácie poverch existujúceho APK; na produkčný release treba samostatný privátny kľúč.
 

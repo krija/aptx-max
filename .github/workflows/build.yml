@@ -150,27 +150,28 @@ jobs:
             "$ALIGNED"
           "$APKSIGNER" verify --verbose "$SIGNED"
 
-          cp -f "$SIGNED" "$ROOT/aptx-max.apk"
-          echo "APK: $ROOT/aptx-max.apk"
+          mkdir -p "$ROOT/releases"
+          cp -f "$SIGNED" "$ROOT/releases/aptx-max.apk"
+          echo "APK: $ROOT/releases/aptx-max.apk"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: aptx-max
           path: |
-            aptx-max.apk
+            releases/aptx-max.apk
             build/set-a2dp-codec.dex
           if-no-files-found: error
 
-      - name: Commit APK to repo root
+      - name: Commit APK to releases
         run: |
           set -euo pipefail
-          if git diff --quiet -- aptx-max.apk; then
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f releases/aptx-max.apk
+          if git diff --cached --quiet; then
             echo "APK unchanged, nothing to commit."
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f aptx-max.apk
           git commit -m "Build aptX Max APK [skip ci]"
           git push

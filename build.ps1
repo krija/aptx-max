@@ -212,7 +212,9 @@ Assert-LastExitCode "apksigner sign"
 Assert-LastExitCode "apksigner verify"
 
 if (-not $SkipReleaseCopy) {
-    Copy-Item -Force -Path $Signed -Destination (Join-Path $Root "aptx-max.apk")
+    $ReleasesDir = Join-Path $Root "releases"
+    if (-not (Test-Path $ReleasesDir)) { New-Item -ItemType Directory -Path $ReleasesDir | Out-Null }
+    Copy-Item -Force -Path $Signed -Destination (Join-Path $ReleasesDir "aptx-max.apk")
 }
 
 Write-Host "APK: $Signed"

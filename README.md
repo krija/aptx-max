@@ -34,18 +34,18 @@ Important: the app does not fake vendor bits and does not conjure `aptX Lossless
 
 ## Installation
 
-A ready-made APK is at `aptx-max.apk` in the repository root.
+A ready-made APK is at `releases/aptx-max.apk`.
 
 1. Install Shizuku.
 2. Start Shizuku via ADB or root.
-3. Install `aptx-max.apk`.
+3. Install `releases/aptx-max.apk`.
 4. Open `aptX Max`, grant the Shizuku permission and tap `Enable best codec` (or add the Quick Settings tile, or turn on auto-apply).
 
 ## Build
 
 ### GitHub Actions (any platform)
 
-The repository ships a workflow at `.github/workflows/build.yml`. Run it manually from the **Actions** tab (`workflow_dispatch`) or let it run on push. It sets up the Android SDK, builds and signs the APK, uploads it as the `aptx-max` artifact, and commits `aptx-max.apk` to the repository root (replacing the previous one).
+The repository ships a workflow at `.github/workflows/build.yml`. Run it manually from the **Actions** tab (`workflow_dispatch`) or let it run on push. It sets up the Android SDK, builds and signs the APK, uploads it as the `aptx-max` artifact, and commits `releases/aptx-max.apk` to the repository (replacing the previous one).
 
 > On a fork: enable Actions first (**Actions** tab → "I understand my workflows, enable them"), and allow Actions to push (**Settings → Actions → General → Workflow permissions → Read and write permissions**).
 
@@ -68,7 +68,7 @@ Outputs:
 
 - `build/aptx-max.apk`;
 - `build/set-a2dp-codec.dex`;
-- `aptx-max.apk` in the repository root.
+- `releases/aptx-max.apk` in the repository.
 
 The APK is signed with the debug key from `signing/debug.keystore`. That key is in the repository only for reproducible test builds and for updating over the existing APK; a production release needs a separate private key.
 

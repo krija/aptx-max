@@ -34,18 +34,18 @@
 
 ## Установка
 
-Готовый APK лежит в корне репозитория: `aptx-max.apk`.
+Готовый APK лежит в папке `releases/`: `releases/aptx-max.apk`.
 
 1. Установи Shizuku.
 2. Запусти Shizuku через ADB или root.
-3. Установи `aptx-max.apk`.
+3. Установи `releases/aptx-max.apk`.
 4. Открой `aptX Max`, выдай разрешение Shizuku и нажми `Включить лучший кодек` (или добавь плитку быстрых настроек, или включи автоприменение).
 
 ## Сборка
 
 ### GitHub Actions (любая платформа)
 
-В репозитории есть workflow `.github/workflows/build.yml`. Запусти его вручную во вкладке **Actions** (`workflow_dispatch`) или оставь на push. Он ставит Android SDK, собирает и подписывает APK, загружает его как артефакт `aptx-max` и **коммитит `aptx-max.apk` в корень репозитория** (заменяя предыдущий).
+В репозитории есть workflow `.github/workflows/build.yml`. Запусти его вручную во вкладке **Actions** (`workflow_dispatch`) или оставь на push. Он ставит Android SDK, собирает и подписывает APK, загружает его как артефакт `aptx-max` и **коммитит `releases/aptx-max.apk` в репозиторий** (заменяя предыдущий).
 
 > На форке: сначала включи Actions (вкладка **Actions** → «I understand my workflows, enable them») и разреши Actions пушить (**Settings → Actions → General → Workflow permissions → Read and write permissions**).
 
@@ -68,7 +68,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 - `build/aptx-max.apk`;
 - `build/set-a2dp-codec.dex`;
-- `aptx-max.apk` в корне репозитория.
+- `releases/aptx-max.apk` в репозитории.
 
 APK подписывается debug-ключом из `signing/debug.keystore`. Этот ключ лежит в репозитории только для воспроизводимых тестовых сборок и обновлений поверх существующего APK; для production-релиза нужен отдельный приватный ключ.
 
