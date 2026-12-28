@@ -51,6 +51,7 @@ public final class ApplyTileService extends TileService {
             openApp();
             return;
         }
+        showBusy();
         if (userService != null && userService.isBinderAlive()) {
             applyAsync();
             return;
@@ -91,7 +92,9 @@ public final class ApplyTileService extends TileService {
                     reply.recycle();
                     data.recycle();
                 }
-                toast(lastLine(result));
+                String line = lastLine(result);
+                updateSubtitle(line);
+                toast(line);
             }
         }, "aptx-tile").start();
     }
@@ -108,6 +111,30 @@ public final class ApplyTileService extends TileService {
             }
         }
         return getString(R.string.tile_applied);
+    }
+
+    private void showBusy() {
+        Tile tile = getQsTile();
+        if (tile != null) {
+            tile.setState(Tile.STATE_ACTIVE);
+            tile.setLabel(getString(R.string.tile_label));
+            tile.setSubtitle(getString(R.string.tile_applying));
+            tile.updateTile();
+        }
+    }
+
+    private void updateSubtitle(final String text) {
+        new Handler(getMainLooper()).post(new Runnable() {
+            @Override
+            public void run() {
+                Tile tile = getQsTile();
+                if (tile != null) {
+                    tile.setState(Tile.STATE_ACTIVE);
+                    tile.setSubtitle(text);
+                    tile.updateTile();
+                }
+            }
+        });
     }
 
     private void toast(final String message) {

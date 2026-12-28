@@ -64,5 +64,6 @@
     <string name="auto_off">Auto-apply: off</string>
     <string name="copied">Copied to clipboard</string>
     <string name="tile_applied">Best codec applied</string>
+    <string name="tile_applying">Applying…</string>
     <string name="tile_label" translatable="false">aptX Max</string>
 </resources>
