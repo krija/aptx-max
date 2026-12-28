@@ -28,6 +28,7 @@ public final class AptxUserService extends Binder {
     private static final String DESCRIPTOR = "com.nowwwki.aptxmax.AptxUserService";
     private static final int TRANSACTION_APPLY_MAX = IBinder.FIRST_CALL_TRANSACTION;
     private static final int TRANSACTION_CHECK_STATUS = IBinder.FIRST_CALL_TRANSACTION + 1;
+    private static final int TRANSACTION_SET_AUTO = IBinder.FIRST_CALL_TRANSACTION + 2;
 
     private static final int CODEC_APTX_ADAPTIVE = 9;
     private static final int PRIORITY_HIGHEST = BluetoothCodecConfig.CODEC_PRIORITY_HIGHEST;
@@ -85,10 +86,88 @@ public final class AptxUserService extends Binder {
         return r != null ? r.getString(resId, args) : "";
     }
 
+    // --- auto-apply on A2DP connect (daemon watcher) ---
+    private static volatile boolean autoEnabled;
+    private static android.content.BroadcastReceiver a2dpReceiver;
+    private static Context watchContext;
+    private static android.os.HandlerThread watchThread;
+    private static android.os.Handler watchHandler;
+
+    private static synchronized void setAuto(boolean enabled) {
+        autoEnabled = enabled;
+        if (enabled) {
+            startWatch();
+        } else {
+            stopWatch();
+        }
+    }
+
+    private static void startWatch() {
+        if (a2dpReceiver != null) {
+            return;
+        }
+        try {
+            Context ctx = serviceContext != null ? serviceContext : getSystemContext();
+            if (watchThread == null) {
+                watchThread = new android.os.HandlerThread("aptx-watch");
+                watchThread.start();
+                watchHandler = new android.os.Handler(watchThread.getLooper());
+            }
+            a2dpReceiver = new android.content.BroadcastReceiver() {
+                @Override
+                public void onReceive(Context c, android.content.Intent intent) {
+                    int state = intent.getIntExtra(BluetoothProfile.EXTRA_STATE, -1);
+                    if (state != BluetoothProfile.STATE_CONNECTED) {
+                        return;
+                    }
+                    watchHandler.postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                applyMaxCodec();
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                    }, 1500L);
+                }
+            };
+            android.content.IntentFilter filter = new android.content.IntentFilter(
+                    "android.bluetooth.a2dp.profile.action.CONNECTION_STATE_CHANGED");
+            ctx.registerReceiver(a2dpReceiver, filter, null, watchHandler);
+            watchContext = ctx;
+        } catch (Throwable ignored) {
+            a2dpReceiver = null;
+        }
+    }
+
+    private static void stopWatch() {
+        try {
+            if (a2dpReceiver != null && watchContext != null) {
+                watchContext.unregisterReceiver(a2dpReceiver);
+            }
+        } catch (Throwable ignored) {
+        }
+        a2dpReceiver = null;
+    }
+
     @Override
     protected boolean onTransact(int code, Parcel data, Parcel reply, int flags) {
         if (code == INTERFACE_TRANSACTION) {
             reply.writeString(DESCRIPTOR);
+            return true;
+        }
+        if (code == TRANSACTION_SET_AUTO) {
+            data.enforceInterface(DESCRIPTOR);
+            boolean enabled = data.readInt() != 0;
+            String result;
+            try {
+                setAuto(enabled);
+                result = "ok";
+            } catch (Throwable throwable) {
+                result = stackTrace(throwable);
+            }
+            reply.writeNoException();
+            reply.writeString(result);
             return true;
         }
         if (code != TRANSACTION_APPLY_MAX && code != TRANSACTION_CHECK_STATUS) {

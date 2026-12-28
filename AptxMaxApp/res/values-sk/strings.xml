@@ -55,4 +55,11 @@
     <string name="channels_hex">kanály 0x%1$s</string>
     <string name="channel_mono">mono</string>
     <string name="channel_stereo">stereo</string>
+
+    <!-- Auto-apply, tile, clipboard -->
+    <string name="auto_apply">Automaticky pri pripojení</string>
+    <string name="auto_on">Automaticky: zap</string>
+    <string name="auto_off">Automaticky: vyp</string>
+    <string name="copied">Skopírované do schránky</string>
+    <string name="tile_applied">Najlepší kodek nahodený</string>
 </resources>

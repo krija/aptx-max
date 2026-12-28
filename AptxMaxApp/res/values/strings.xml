@@ -57,4 +57,12 @@
     <string name="channels_hex">channels 0x%1$s</string>
     <string name="channel_mono">mono</string>
     <string name="channel_stereo">stereo</string>
+
+    <!-- Auto-apply, tile, clipboard -->
+    <string name="auto_apply">Auto-apply on connect</string>
+    <string name="auto_on">Auto-apply: on</string>
+    <string name="auto_off">Auto-apply: off</string>
+    <string name="copied">Copied to clipboard</string>
+    <string name="tile_applied">Best codec applied</string>
+    <string name="tile_label" translatable="false">aptX Max</string>
 </resources>

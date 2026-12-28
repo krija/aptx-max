@@ -1,0 +1,135 @@
+package com.nowwwki.aptxmax;
+
+import android.app.PendingIntent;
+import android.content.ComponentName;
+import android.content.Intent;
+import android.content.ServiceConnection;
+import android.content.pm.PackageManager;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Parcel;
+import android.service.quicksettings.TileService;
+import android.widget.Toast;
+
+import rikka.shizuku.Shizuku;
+
+public final class ApplyTileService extends TileService {
+    private static final String DESCRIPTOR = "com.nowwwki.aptxmax.AptxUserService";
+    private static final int TRANSACTION_APPLY_MAX = IBinder.FIRST_CALL_TRANSACTION;
+
+    private IBinder userService;
+
+    private final ServiceConnection connection = new ServiceConnection() {
+        @Override
+        public void onServiceConnected(ComponentName name, IBinder service) {
+            userService = service;
+            applyAsync();
+        }
+
+        @Override
+        public void onServiceDisconnected(ComponentName name) {
+            userService = null;
+        }
+    };
+
+    @Override
+    public void onClick() {
+        super.onClick();
+        if (!pingShizuku() || !hasPermission()) {
+            openApp();
+            return;
+        }
+        if (userService != null && userService.isBinderAlive()) {
+            applyAsync();
+            return;
+        }
+        try {
+            Shizuku.UserServiceArgs args = new Shizuku.UserServiceArgs(
+                    new ComponentName(getPackageName(), AptxUserService.class.getName()))
+                    .daemon(true)
+                    .debuggable(false)
+                    .processNameSuffix("aptx")
+                    .tag("aptx-max")
+                    .version(7);
+            Shizuku.bindUserService(args, connection);
+        } catch (Throwable throwable) {
+            toast(throwable.toString());
+        }
+    }
+
+    private void applyAsync() {
+        final IBinder service = userService;
+        if (service == null) {
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String result;
+                Parcel data = Parcel.obtain();
+                Parcel reply = Parcel.obtain();
+                try {
+                    data.writeInterfaceToken(DESCRIPTOR);
+                    service.transact(TRANSACTION_APPLY_MAX, data, reply, 0);
+                    reply.readException();
+                    result = reply.readString();
+                } catch (Throwable throwable) {
+                    result = throwable.toString();
+                } finally {
+                    reply.recycle();
+                    data.recycle();
+                }
+                toast(lastLine(result));
+            }
+        }, "aptx-tile").start();
+    }
+
+    private String lastLine(String text) {
+        if (text == null || text.isEmpty()) {
+            return getString(R.string.tile_applied);
+        }
+        String[] parts = text.split("\n");
+        for (int i = parts.length - 1; i >= 0; i--) {
+            String line = parts[i].trim();
+            if (!line.isEmpty()) {
+                return line;
+            }
+        }
+        return getString(R.string.tile_applied);
+    }
+
+    private void toast(final String message) {
+        new Handler(getMainLooper()).post(new Runnable() {
+            @Override
+            public void run() {
+                Toast.makeText(ApplyTileService.this, message, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void openApp() {
+        Intent intent = getPackageManager().getLaunchIntentForPackage(getPackageName());
+        if (intent == null) {
+            return;
+        }
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        PendingIntent pending = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE);
+        startActivityAndCollapse(pending);
+    }
+
+    private boolean pingShizuku() {
+        try {
+            return Shizuku.pingBinder();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private boolean hasPermission() {
+        try {
+            return Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+}

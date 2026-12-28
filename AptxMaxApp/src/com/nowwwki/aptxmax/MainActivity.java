@@ -1,21 +1,27 @@
 package com.nowwwki.aptxmax;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.Parcel;
 import android.os.RemoteException;
-import android.text.method.ScrollingMovementMethod;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.CompoundButton;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import rikka.shizuku.Shizuku;
 
@@ -24,15 +30,22 @@ public final class MainActivity extends Activity {
     private static final String DESCRIPTOR = "com.nowwwki.aptxmax.AptxUserService";
     private static final int TRANSACTION_APPLY_MAX = IBinder.FIRST_CALL_TRANSACTION;
     private static final int TRANSACTION_CHECK_STATUS = IBinder.FIRST_CALL_TRANSACTION + 1;
+    private static final int TRANSACTION_SET_AUTO = IBinder.FIRST_CALL_TRANSACTION + 2;
+    private static final String PREFS = "aptx";
+    private static final String PREF_AUTO = "auto_apply";
 
     private TextView stateView;
     private TextView logView;
     private Button actionButton;
     private Button checkButton;
+    private Switch autoSwitch;
+    private SharedPreferences prefs;
 
     private IBinder userService;
     private Shizuku.UserServiceArgs serviceArgs;
     private int pendingTransaction;
+    private boolean didAutoCheck;
+    private boolean pendingAutoArm;
 
     private final Shizuku.OnBinderReceivedListener binderReceivedListener =
             new Shizuku.OnBinderReceivedListener() {
@@ -60,6 +73,10 @@ public final class MainActivity extends Activity {
                             updateState();
                             if (grantResult == PackageManager.PERMISSION_GRANTED) {
                                 appendLog(getString(R.string.perm_granted));
+                                if (pendingAutoArm) {
+                                    pendingAutoArm = false;
+                                    ensureReady(TRANSACTION_SET_AUTO);
+                                }
                             } else {
                                 appendLog(getString(R.string.perm_denied));
                             }
@@ -79,7 +96,8 @@ public final class MainActivity extends Activity {
                 public void run() {
                     setBusy(false);
                     appendLog(getString(R.string.svc_connected));
-                    if (transaction != 0) {
+                    sendSetAuto(prefs.getBoolean(PREF_AUTO, false));
+                    if (transaction != 0 && transaction != TRANSACTION_SET_AUTO) {
                         runRemote(transaction);
                     }
                 }
@@ -102,11 +120,22 @@ public final class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         buildUi();
 
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener);
         Shizuku.addRequestPermissionResultListener(permissionResultListener);
         updateState();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!didAutoCheck && isShizukuRunning() && hasShizukuPermission()) {
+            didAutoCheck = true;
+            // Auto-show the current codec (and re-arm auto-apply via onServiceConnected).
+            ensureReady(TRANSACTION_CHECK_STATUS);
+        }
     }
 
     @Override
@@ -172,12 +201,33 @@ public final class MainActivity extends Activity {
         checkParams.topMargin = dp(10);
         root.addView(checkButton, checkParams);
 
+        autoSwitch = new Switch(this);
+        autoSwitch.setText(getString(R.string.auto_apply));
+        autoSwitch.setTextSize(15);
+        autoSwitch.setTextColor(getColor(R.color.text_secondary));
+        autoSwitch.setChecked(prefs.getBoolean(PREF_AUTO, false));
+        autoSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton button, boolean checked) {
+                onAutoToggle(checked);
+            }
+        });
+        LinearLayout.LayoutParams autoParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        autoParams.topMargin = dp(14);
+        root.addView(autoSwitch, autoParams);
+
         logView = new TextView(this);
         logView.setTextSize(13);
         logView.setTextColor(getColor(R.color.text_log));
         logView.setPadding(dp(12), dp(12), dp(12), dp(12));
         logView.setText(getString(R.string.log_intro));
-        logView.setMovementMethod(new ScrollingMovementMethod());
+        logView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                copyLog();
+            }
+        });
 
         ScrollView scrollView = new ScrollView(this);
         scrollView.setBackgroundColor(getColor(R.color.bg_card));
@@ -188,6 +238,67 @@ public final class MainActivity extends Activity {
         root.addView(scrollView, logParams);
 
         setContentView(root);
+    }
+
+    private void onAutoToggle(boolean enabled) {
+        prefs.edit().putBoolean(PREF_AUTO, enabled).apply();
+        if (userService != null && userService.isBinderAlive()) {
+            sendSetAuto(enabled);
+            return;
+        }
+        if (enabled) {
+            if (!isShizukuRunning()) {
+                appendLog(getString(R.string.shizuku_not_running));
+                openShizukuManager();
+                return;
+            }
+            if (!hasShizukuPermission()) {
+                pendingAutoArm = true;
+                appendLog(getString(R.string.requesting_permission));
+                Shizuku.requestPermission(REQUEST_SHIZUKU);
+                return;
+            }
+            ensureReady(TRANSACTION_SET_AUTO);
+        }
+    }
+
+    private void sendSetAuto(final boolean enabled) {
+        if (userService == null || !userService.isBinderAlive()) {
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                Parcel data = Parcel.obtain();
+                Parcel reply = Parcel.obtain();
+                try {
+                    data.writeInterfaceToken(DESCRIPTOR);
+                    data.writeInt(enabled ? 1 : 0);
+                    userService.transact(TRANSACTION_SET_AUTO, data, reply, 0);
+                    reply.readException();
+                    reply.readString();
+                } catch (Throwable ignored) {
+                } finally {
+                    reply.recycle();
+                    data.recycle();
+                }
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        appendLog(getString(enabled ? R.string.auto_on : R.string.auto_off));
+                    }
+                });
+            }
+        }, "aptx-max-auto").start();
+    }
+
+    private void copyLog() {
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm == null) {
+            return;
+        }
+        cm.setPrimaryClip(ClipData.newPlainText("aptX Max", logView.getText().toString()));
+        Toast.makeText(this, getString(R.string.copied), Toast.LENGTH_SHORT).show();
     }
 
     private boolean ensureReady(int transaction) {
@@ -215,11 +326,11 @@ public final class MainActivity extends Activity {
         appendLog(getString(R.string.connecting_service));
         serviceArgs = new Shizuku.UserServiceArgs(
                 new ComponentName(getPackageName(), AptxUserService.class.getName()))
-                .daemon(false)
+                .daemon(true)
                 .debuggable(false)
                 .processNameSuffix("aptx")
                 .tag("aptx-max")
-                .version(6);
+                .version(7);
         Shizuku.bindUserService(serviceArgs, connection);
     }
 

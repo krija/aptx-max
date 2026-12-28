@@ -55,4 +55,11 @@
     <string name="channels_hex">каналы 0x%1$s</string>
     <string name="channel_mono">моно</string>
     <string name="channel_stereo">стерео</string>
+
+    <!-- Auto-apply, tile, clipboard -->
+    <string name="auto_apply">Автоприменение при подключении</string>
+    <string name="auto_on">Автоприменение: вкл</string>
+    <string name="auto_off">Автоприменение: выкл</string>
+    <string name="copied">Скопировано в буфер</string>
+    <string name="tile_applied">Лучший кодек применён</string>
 </resources>
