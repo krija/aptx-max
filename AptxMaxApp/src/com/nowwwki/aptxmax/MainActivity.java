@@ -1,11 +1,15 @@
 package com.nowwwki.aptxmax;
 
 import android.app.Activity;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothManager;
+import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -38,8 +42,16 @@ public final class MainActivity extends Activity {
     private TextView logView;
     private Button actionButton;
     private Button checkButton;
+    private Button clearButton;
     private Switch autoSwitch;
     private SharedPreferences prefs;
+
+    private final BroadcastReceiver btReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            updateState();
+        }
+    };
 
     private IBinder userService;
     private Shizuku.UserServiceArgs serviceArgs;
@@ -125,12 +137,16 @@ public final class MainActivity extends Activity {
 
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener);
         Shizuku.addRequestPermissionResultListener(permissionResultListener);
+        registerReceiver(btReceiver,
+                new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED),
+                Context.RECEIVER_NOT_EXPORTED);
         updateState();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        updateState();
         if (!didAutoCheck && isShizukuRunning() && hasShizukuPermission()) {
             didAutoCheck = true;
             // Auto-show the current codec (and re-arm auto-apply via onServiceConnected).
@@ -142,6 +158,10 @@ public final class MainActivity extends Activity {
     protected void onDestroy() {
         Shizuku.removeBinderReceivedListener(binderReceivedListener);
         Shizuku.removeRequestPermissionResultListener(permissionResultListener);
+        try {
+            unregisterReceiver(btReceiver);
+        } catch (Throwable ignored) {
+        }
         super.onDestroy();
     }
 
@@ -216,6 +236,21 @@ public final class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         autoParams.topMargin = dp(14);
         root.addView(autoSwitch, autoParams);
+
+        clearButton = new Button(this);
+        clearButton.setText(getString(R.string.btn_clear_log));
+        clearButton.setAllCaps(false);
+        clearButton.setTextSize(14);
+        clearButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                logView.setText(getString(R.string.log_intro));
+            }
+        });
+        LinearLayout.LayoutParams clearParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(46));
+        clearParams.topMargin = dp(14);
+        root.addView(clearButton, clearParams);
 
         logView = new TextView(this);
         logView.setTextSize(13);
@@ -307,6 +342,12 @@ public final class MainActivity extends Activity {
     }
 
     private boolean ensureReady(int transaction) {
+        if ((transaction == TRANSACTION_APPLY_MAX || transaction == TRANSACTION_CHECK_STATUS)
+                && !isBluetoothOn()) {
+            appendLog(getString(R.string.err_bt_off));
+            updateState();
+            return false;
+        }
         if (!isShizukuRunning()) {
             appendLog(getString(R.string.shizuku_not_running));
             openShizukuManager();
@@ -335,7 +376,7 @@ public final class MainActivity extends Activity {
                 .debuggable(false)
                 .processNameSuffix("aptx")
                 .tag("aptx-max")
-                .version(7);
+                .version(8);
         Shizuku.bindUserService(serviceArgs, connection);
     }
 
@@ -392,20 +433,35 @@ public final class MainActivity extends Activity {
     }
 
     private void updateState() {
-        if (!isShizukuRunning()) {
-            stateView.setText(getString(R.string.state_not_running));
+        boolean shizukuRunning = isShizukuRunning();
+        boolean shizukuPerm = shizukuRunning && hasShizukuPermission();
+        boolean shellUp = userService != null && userService.isBinderAlive();
+        boolean btOn = isBluetoothOn();
+
+        String shizuku = !shizukuRunning
+                ? getString(R.string.st_sh_off)
+                : (!shizukuPerm ? getString(R.string.st_sh_noperm) : getString(R.string.st_sh_ready));
+        String shell = shellUp ? getString(R.string.st_shell_on) : getString(R.string.st_shell_off);
+        String bt = btOn ? getString(R.string.st_bt_on) : getString(R.string.st_bt_off);
+        stateView.setText(getString(R.string.status_line, shizuku, shell, bt));
+
+        if (!shizukuRunning) {
             actionButton.setText(getString(R.string.btn_start_shizuku));
-            return;
-        }
-        if (!hasShizukuPermission()) {
-            stateView.setText(getString(R.string.state_need_permission));
+        } else if (!shizukuPerm) {
             actionButton.setText(getString(R.string.btn_grant));
-            return;
+        } else {
+            actionButton.setText(getString(R.string.btn_enable_best));
         }
-        stateView.setText(userService != null && userService.isBinderAlive()
-                ? getString(R.string.state_ready_service)
-                : getString(R.string.state_ready));
-        actionButton.setText(getString(R.string.btn_enable_best));
+    }
+
+    private boolean isBluetoothOn() {
+        try {
+            BluetoothManager manager = (BluetoothManager) getSystemService(Context.BLUETOOTH_SERVICE);
+            BluetoothAdapter adapter = manager != null ? manager.getAdapter() : null;
+            return adapter != null && adapter.isEnabled();
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     private boolean isShizukuRunning() {

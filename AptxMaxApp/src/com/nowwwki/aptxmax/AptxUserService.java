@@ -245,6 +245,9 @@ public final class AptxUserService extends Binder {
         if (adapter == null) {
             throw new IllegalStateException("BluetoothAdapter is null");
         }
+        if (!adapter.isEnabled()) {
+            return str(R.string.err_bt_off);
+        }
 
         BluetoothProfile.ServiceListener listener = new BluetoothProfile.ServiceListener() {
             @Override

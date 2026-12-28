@@ -62,6 +62,10 @@ public final class ApplyTileService extends TileService {
             openApp();
             return;
         }
+        if (!isBluetoothOn()) {
+            updateSubtitle(getString(R.string.tile_bt_off));
+            return;
+        }
         showBusy();
         if (serviceAlive()) {
             applyAsync();
@@ -81,7 +85,7 @@ public final class ApplyTileService extends TileService {
                     .debuggable(false)
                     .processNameSuffix("aptx")
                     .tag("aptx-max")
-                    .version(7);
+                    .version(8);
             binding = true;
             Shizuku.bindUserService(args, connection);
         } catch (Throwable throwable) {
@@ -198,6 +202,17 @@ public final class ApplyTileService extends TileService {
 
     private boolean ready() {
         return pingShizuku() && hasPermission();
+    }
+
+    private boolean isBluetoothOn() {
+        try {
+            android.bluetooth.BluetoothManager manager =
+                    (android.bluetooth.BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
+            android.bluetooth.BluetoothAdapter adapter = manager != null ? manager.getAdapter() : null;
+            return adapter != null && adapter.isEnabled();
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     private boolean serviceAlive() {
