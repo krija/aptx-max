@@ -1,10 +1,12 @@
 # aptX Max
 
-`aptX Max` - небольшое Android-приложение для выбора лучшего доступного A2DP-кодека на подключенных Bluetooth-наушниках через Shizuku.
+*[English](README.md) · [Slovensky](README.sk.md) · [Русский](README.ru.md)*
 
-Оно читает `BluetoothCodecStatus`, берет список `mCodecsSelectableCapabilities` для каждого подключенного A2DP-устройства и выбирает лучший реально доступный вариант:
+`aptX Max` is a small Android app that selects the best available A2DP codec on connected Bluetooth headphones through Shizuku.
 
-1. явный Lossless-кодек, если прошивка показывает его как отдельный codec/capability;
+It reads `BluetoothCodecStatus`, takes the `mCodecsSelectableCapabilities` list for each connected A2DP device and picks the best option that is actually available:
+
+1. an explicit Lossless codec, if the firmware exposes it as a separate codec/capability;
 2. aptX Adaptive;
 3. LHDC/LHAC;
 4. LDAC;
@@ -13,58 +15,72 @@
 7. LC3/Opus;
 8. AAC/SBC.
 
-Важно: приложение не подделывает vendor-биты и не создает `aptX Lossless` из воздуха. Если прошивка или наушники не показывают Lossless как доступный режим, будет выбран лучший режим из реально selectable-списка. На проверенном Meizu 21 + Xiaomi Buds 5 Pro прошивка показала максимум `aptX Adaptive / 96 kHz / 24-bit / stereo`.
+Important: the app does not fake vendor bits and does not conjure `aptX Lossless` out of thin air. If the firmware or the headphones do not expose Lossless as an available mode, the best mode from the real selectable list is chosen. On a tested Meizu 21 + Xiaomi Buds 5 Pro the firmware reported a maximum of `aptX Adaptive / 96 kHz / 24-bit / stereo`.
 
-## Установка
+## Languages and appearance
 
-Готовый APK лежит в `releases/aptx-max.apk`.
+- **Localized** into English, Slovak and Russian — the UI follows the device language (defaults to English for other languages).
+- **Dark / light theme** follows the system switch (native `DeviceDefault` look).
+- Adaptive launcher icon (with a monochrome/themed variant).
 
-1. Установи Shizuku.
-2. Запусти Shizuku через ADB или root.
-3. Установи `releases/aptx-max.apk`.
-4. Открой `aptX Max`, выдай разрешение Shizuku и нажми `Включить лучший кодек`.
+## Installation
 
-## Сборка
+A ready-made APK is in `releases/aptx-max.apk`.
 
-Нужны:
+1. Install Shizuku.
+2. Start Shizuku via ADB or root.
+3. Install `releases/aptx-max.apk`.
+4. Open `aptX Max`, grant the Shizuku permission and tap `Enable best codec`.
+
+## Build
+
+### GitHub Actions (any platform)
+
+The repository ships a workflow at `.github/workflows/build.yml`. Run it manually from the **Actions** tab (`workflow_dispatch`) or let it run on push. It sets up the Android SDK, builds and signs the APK, and uploads it as the `aptx-max` artifact (containing `releases/aptx-max.apk` and `build/set-a2dp-codec.dex`).
+
+> On a fork, enable Actions first in the **Actions** tab ("I understand my workflows, enable them").
+
+### Local (Windows)
+
+Requirements:
 
 - Windows;
-- Android SDK Platform `android-36.1` или новее;
-- Android SDK Build Tools с `aapt2`, `d8`, `zipalign`, `apksigner`;
-- JDK, например Android Studio JBR.
+- Android SDK Platform `android-36` or newer;
+- Android SDK Build Tools with `aapt2`, `d8`, `zipalign`, `apksigner`;
+- a JDK, e.g. the Android Studio JBR.
 
-Сборка:
+Build:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-Результаты:
+Outputs:
 
 - `build/aptx-max.apk`;
 - `build/set-a2dp-codec.dex`;
-- обновленный `releases/aptx-max.apk`.
+- an updated `releases/aptx-max.apk`.
 
-APK подписывается debug-ключом из `signing/debug.keystore`. Этот ключ лежит в репозитории только для воспроизводимых тестовых сборок и обновлений поверх APK из `releases/`; для production-релиза нужен отдельный приватный ключ.
+The APK is signed with the debug key from `signing/debug.keystore`. That key is in the repository only for reproducible test builds and for updating over the APK in `releases/`; a production release needs a separate private key.
 
 ## ADB helper
 
-Для разового запуска без APK можно отправить helper на телефон:
+For a one-off run without the APK you can push the helper to the phone:
 
 ```powershell
 adb push build\set-a2dp-codec.dex /data/local/tmp/set-a2dp-codec.dex
 adb shell CLASSPATH=/data/local/tmp/set-a2dp-codec.dex app_process /system/bin SetA2dpCodec
 ```
 
-Скрипт для Android shell:
+Script for the Android shell:
 
 ```sh
 /data/local/tmp/set_best_a2dp_codec.sh
 ```
 
-## Проверка на устройстве
+## On-device checks
 
-Полезные команды:
+Useful commands:
 
 ```sh
 settings get global bluetooth_a2dp_codec
