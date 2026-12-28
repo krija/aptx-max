@@ -53,6 +53,7 @@ public final class MainActivity extends Activity {
         @Override
         public void onReceive(Context context, Intent intent) {
             updateState();
+            maybeAutoConnect();
         }
     };
 
@@ -151,10 +152,25 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         updateState();
-        if (!didAutoCheck && isShizukuRunning() && hasShizukuPermission()) {
+        maybeAutoConnect();
+    }
+
+    // Connect the shell service as soon as it makes sense: Shizuku ready and
+    // Bluetooth on. Nothing is started while Bluetooth is off (lean).
+    private void maybeAutoConnect() {
+        if (userService != null && userService.isBinderAlive()) {
+            return;
+        }
+        if (!isShizukuRunning() || !hasShizukuPermission() || !isBluetoothOn()) {
+            return;
+        }
+        if (!didAutoCheck) {
             didAutoCheck = true;
-            // Auto-show the current codec (and re-arm auto-apply via onServiceConnected).
+            // First time: bind and show the current codec.
             ensureReady(TRANSACTION_CHECK_STATUS);
+        } else {
+            // Already shown once: just (re)bind silently; the dot turns green.
+            bindUserService(0);
         }
     }
 

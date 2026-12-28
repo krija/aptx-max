@@ -9,10 +9,6 @@
     <string name="btn_grant">Grant permission</string>
 
     <!-- MainActivity: state line -->
-    <string name="state_not_running">Shizuku: not running</string>
-    <string name="state_need_permission">Shizuku: running, permission required</string>
-    <string name="state_ready_service">Shizuku: ready, shell service connected</string>
-    <string name="state_ready">Shizuku: ready</string>
 
     <!-- MainActivity: log messages -->
     <string name="log_intro">Connect any A2DP headphones, start Shizuku and tap \"Enable best codec\".\n</string>
@@ -62,19 +58,10 @@
     <string name="auto_apply">Auto-apply on connect</string>
     <string name="auto_on">Auto-apply: on</string>
     <string name="auto_off">Auto-apply: off</string>
-    <string name="copied">Copied to clipboard</string>
     <string name="tile_applied">Best codec applied</string>
     <string name="tile_applying">Applying…</string>
     <string name="tile_bt_off">Bluetooth off</string>
     <string name="err_bt_off">Bluetooth is off. Turn it on and try again.</string>
     <string name="btn_clear_log">Clear log</string>
-    <string name="status_line">Shizuku: %1$s · Shell: %2$s · Bluetooth: %3$s</string>
-    <string name="st_sh_ready">ready</string>
-    <string name="st_sh_off">stopped</string>
-    <string name="st_sh_noperm">no permission</string>
-    <string name="st_shell_on">connected</string>
-    <string name="st_shell_off">—</string>
-    <string name="st_bt_on">on</string>
-    <string name="st_bt_off">off</string>
     <string name="tile_label" translatable="false">aptX Max</string>
 </resources>

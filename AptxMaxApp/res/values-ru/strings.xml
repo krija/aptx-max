@@ -7,10 +7,6 @@
     <string name="btn_grant">Дать разрешение</string>
 
     <!-- MainActivity: state line -->
-    <string name="state_not_running">Shizuku: не запущен</string>
-    <string name="state_need_permission">Shizuku: запущен, нужно разрешение</string>
-    <string name="state_ready_service">Shizuku: готово, shell-сервис подключен</string>
-    <string name="state_ready">Shizuku: готово</string>
 
     <!-- MainActivity: log messages -->
     <string name="log_intro">Подключи любые A2DP-наушники, запусти Shizuku и нажми \"Включить лучший кодек\".\n</string>
@@ -60,18 +56,9 @@
     <string name="auto_apply">Автоприменение при подключении</string>
     <string name="auto_on">Автоприменение: вкл</string>
     <string name="auto_off">Автоприменение: выкл</string>
-    <string name="copied">Скопировано в буфер</string>
     <string name="tile_applied">Лучший кодек применён</string>
     <string name="tile_applying">Применяю…</string>
     <string name="tile_bt_off">Bluetooth выкл</string>
     <string name="err_bt_off">Bluetooth выключен. Включи и попробуй снова.</string>
     <string name="btn_clear_log">Очистить лог</string>
-    <string name="status_line">Shizuku: %1$s · Shell: %2$s · Bluetooth: %3$s</string>
-    <string name="st_sh_ready">готово</string>
-    <string name="st_sh_off">не запущено</string>
-    <string name="st_sh_noperm">нет разрешения</string>
-    <string name="st_shell_on">подключена</string>
-    <string name="st_shell_off">—</string>
-    <string name="st_bt_on">вкл</string>
-    <string name="st_bt_off">выкл</string>
 </resources>
