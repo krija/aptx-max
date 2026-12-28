@@ -112,7 +112,7 @@ public final class ApplyTileService extends TileService {
                     reply.recycle();
                     data.recycle();
                 }
-                updateSubtitle(lastLine(result));
+                updateSubtitle(compact(lastLine(result)));
             }
         }, "aptx-tile").start();
     }
@@ -129,6 +129,37 @@ public final class ApplyTileService extends TileService {
             }
         }
         return getString(R.string.tile_applied);
+    }
+
+    // Shortens "Teraz: aptX / 44.1 kHz / 16-bit / stereo" to "aptX · 44.1k/16"
+    // so the whole codec fits in the tile subtitle. Locale-independent: the
+    // " / ", " kHz" and "-bit" tokens are literals in the service output.
+    private String compact(String line) {
+        if (line == null) {
+            return getString(R.string.tile_applied);
+        }
+        String s = line;
+        int colon = s.indexOf(": ");
+        if (colon >= 0) {
+            s = s.substring(colon + 2);
+        }
+        String[] p = s.split(" / ");
+        if (p.length < 3) {
+            return line; // not a codec line (error / fallback) — leave untouched
+        }
+        String codec = p[0].trim();
+        if (codec.isEmpty()) {
+            return line;
+        }
+        String rate = p[1].trim();
+        int khz = rate.indexOf(" kHz");
+        if (khz > 0) {
+            rate = rate.substring(0, khz).trim() + "k";
+        }
+        String bits = p[2].trim();
+        int dash = bits.indexOf("-bit");
+        bits = dash > 0 ? bits.substring(0, dash).trim() : "";
+        return bits.isEmpty() ? codec + " · " + rate : codec + " · " + rate + "/" + bits;
     }
 
     private void showBusy() {
