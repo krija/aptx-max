@@ -10,7 +10,6 @@ import android.os.IBinder;
 import android.os.Parcel;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
-import android.widget.Toast;
 
 import rikka.shizuku.Shizuku;
 
@@ -19,6 +18,8 @@ public final class ApplyTileService extends TileService {
     private static final int TRANSACTION_APPLY_MAX = IBinder.FIRST_CALL_TRANSACTION;
 
     private IBinder userService;
+    private boolean pendingApply;
+    private boolean binding;
 
     @Override
     public void onStartListening() {
@@ -29,17 +30,27 @@ public final class ApplyTileService extends TileService {
             tile.setLabel(getString(R.string.tile_label));
             tile.updateTile();
         }
+        // Pre-bind while the panel is open, so a click applies almost instantly.
+        if (ready() && !serviceAlive() && !binding) {
+            pendingApply = false;
+            bind();
+        }
     }
 
     private final ServiceConnection connection = new ServiceConnection() {
         @Override
         public void onServiceConnected(ComponentName name, IBinder service) {
+            binding = false;
             userService = service;
-            applyAsync();
+            if (pendingApply) {
+                pendingApply = false;
+                applyAsync();
+            }
         }
 
         @Override
         public void onServiceDisconnected(ComponentName name) {
+            binding = false;
             userService = null;
         }
     };
@@ -47,15 +58,22 @@ public final class ApplyTileService extends TileService {
     @Override
     public void onClick() {
         super.onClick();
-        if (!pingShizuku() || !hasPermission()) {
+        if (!ready()) {
             openApp();
             return;
         }
         showBusy();
-        if (userService != null && userService.isBinderAlive()) {
+        if (serviceAlive()) {
             applyAsync();
             return;
         }
+        pendingApply = true;
+        if (!binding) {
+            bind();
+        }
+    }
+
+    private void bind() {
         try {
             Shizuku.UserServiceArgs args = new Shizuku.UserServiceArgs(
                     new ComponentName(getPackageName(), AptxUserService.class.getName()))
@@ -64,9 +82,11 @@ public final class ApplyTileService extends TileService {
                     .processNameSuffix("aptx")
                     .tag("aptx-max")
                     .version(7);
+            binding = true;
             Shizuku.bindUserService(args, connection);
         } catch (Throwable throwable) {
-            toast(throwable.toString());
+            binding = false;
+            updateSubtitle(throwable.toString());
         }
     }
 
@@ -92,9 +112,7 @@ public final class ApplyTileService extends TileService {
                     reply.recycle();
                     data.recycle();
                 }
-                String line = lastLine(result);
-                updateSubtitle(line);
-                toast(line);
+                updateSubtitle(lastLine(result));
             }
         }, "aptx-tile").start();
     }
@@ -137,15 +155,6 @@ public final class ApplyTileService extends TileService {
         });
     }
 
-    private void toast(final String message) {
-        new Handler(getMainLooper()).post(new Runnable() {
-            @Override
-            public void run() {
-                Toast.makeText(ApplyTileService.this, message, Toast.LENGTH_LONG).show();
-            }
-        });
-    }
-
     private void openApp() {
         Intent intent = getPackageManager().getLaunchIntentForPackage(getPackageName());
         if (intent == null) {
@@ -154,6 +163,14 @@ public final class ApplyTileService extends TileService {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent pending = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE);
         startActivityAndCollapse(pending);
+    }
+
+    private boolean ready() {
+        return pingShizuku() && hasPermission();
+    }
+
+    private boolean serviceAlive() {
+        return userService != null && userService.isBinderAlive();
     }
 
     private boolean pingShizuku() {
