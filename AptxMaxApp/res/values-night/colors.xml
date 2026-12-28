@@ -7,4 +7,6 @@
     <color name="text_log">#D1D5DB</color>
     <color name="accent">#60A5FA</color>
     <color name="nav_bar">#0F1115</color>
+    <color name="status_ok">#34D399</color>
+    <color name="status_bad">#F87171</color>
 </resources>

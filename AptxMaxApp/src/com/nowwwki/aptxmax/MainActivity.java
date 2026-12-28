@@ -18,6 +18,9 @@ import android.os.Bundle;
 import android.os.IBinder;
 import android.os.Parcel;
 import android.os.RemoteException;
+import android.text.Spannable;
+import android.text.SpannableStringBuilder;
+import android.text.style.ForegroundColorSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -108,6 +111,7 @@ public final class MainActivity extends Activity {
                 public void run() {
                     setBusy(false);
                     appendLog(getString(R.string.svc_connected));
+                    updateState();
                     sendSetAuto(prefs.getBoolean(PREF_AUTO, false));
                     if (transaction != 0 && transaction != TRANSACTION_SET_AUTO) {
                         runRemote(transaction);
@@ -438,12 +442,13 @@ public final class MainActivity extends Activity {
         boolean shellUp = userService != null && userService.isBinderAlive();
         boolean btOn = isBluetoothOn();
 
-        String shizuku = !shizukuRunning
-                ? getString(R.string.st_sh_off)
-                : (!shizukuPerm ? getString(R.string.st_sh_noperm) : getString(R.string.st_sh_ready));
-        String shell = shellUp ? getString(R.string.st_shell_on) : getString(R.string.st_shell_off);
-        String bt = btOn ? getString(R.string.st_bt_on) : getString(R.string.st_bt_off);
-        stateView.setText(getString(R.string.status_line, shizuku, shell, bt));
+        SpannableStringBuilder status = new SpannableStringBuilder();
+        appendDot(status, shizukuPerm, "Shizuku");
+        status.append("    ");
+        appendDot(status, shellUp, "Shell");
+        status.append("    ");
+        appendDot(status, btOn, "Bluetooth");
+        stateView.setText(status);
 
         if (!shizukuRunning) {
             actionButton.setText(getString(R.string.btn_start_shizuku));
@@ -462,6 +467,15 @@ public final class MainActivity extends Activity {
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    private void appendDot(SpannableStringBuilder builder, boolean ok, String label) {
+        int start = builder.length();
+        builder.append("\u25CF");
+        int color = getColor(ok ? R.color.status_ok : R.color.status_bad);
+        builder.setSpan(new ForegroundColorSpan(color), start, builder.length(),
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        builder.append(" ").append(label);
     }
 
     private boolean isShizukuRunning() {
