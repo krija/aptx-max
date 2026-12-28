@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MainActivity: buttons -->
+    <string name="btn_enable_best">Включить лучший кодек</string>
+    <string name="btn_check">Проверить кодек</string>
+    <string name="btn_start_shizuku">Запустить Shizuku</string>
+    <string name="btn_grant">Дать разрешение</string>
+
+    <!-- MainActivity: state line -->
+    <string name="state_not_running">Shizuku: не запущен</string>
+    <string name="state_need_permission">Shizuku: запущен, нужно разрешение</string>
+    <string name="state_ready_service">Shizuku: готово, shell-сервис подключен</string>
+    <string name="state_ready">Shizuku: готово</string>
+
+    <!-- MainActivity: log messages -->
+    <string name="log_intro">Подключи любые A2DP-наушники, запусти Shizuku и нажми \"Включить лучший кодек\".\n</string>
+    <string name="perm_granted">Разрешение Shizuku выдано.</string>
+    <string name="perm_denied">Разрешение Shizuku отклонено.</string>
+    <string name="svc_connected">Shell-сервис подключен.</string>
+    <string name="svc_disconnected">Shell-сервис отключен.</string>
+    <string name="shizuku_not_running">Shizuku не запущен. Сначала запусти Shizuku.</string>
+    <string name="requesting_permission">Запрашиваю разрешение Shizuku\u2026</string>
+    <string name="connecting_service">Подключаю shell-сервис\u2026</string>
+    <string name="applying_best">Включаю лучший доступный кодек\u2026</string>
+    <string name="reading_current">Читаю текущий кодек\u2026</string>
+    <string name="shizuku_not_installed">Приложение Shizuku не установлено.</string>
+    <string name="opening_shizuku">Открываю Shizuku\u2026</string>
+
+    <!-- Service: errors -->
+    <string name="err_no_a2dp">Подключенные A2DP-наушники не найдены. Сначала подключи наушники.</string>
+    <string name="err_no_codecs">Подключенное устройство не сообщает доступные A2DP-кодеки.</string>
+    <string name="result_none">Нет результата.</string>
+    <string name="device_fallback">Bluetooth-устройство</string>
+
+    <!-- Service: report labels -->
+    <string name="lbl_device">Устройство</string>
+    <string name="lbl_was">Было</string>
+    <string name="lbl_requested">Запрошено</string>
+    <string name="lbl_selectable">Доступно для выбора</string>
+    <string name="lbl_explicit_lossless">Явный Lossless</string>
+    <string name="lbl_became">Стало</string>
+    <string name="lbl_current_codec">Текущий кодек</string>
+    <string name="lbl_best_available">Лучший доступный</string>
+    <string name="lbl_connected_count">Подключенных A2DP-устройств</string>
+
+    <!-- Service: codec / capability descriptions -->
+    <string name="val_unknown">неизвестно</string>
+    <string name="codec_extended">расширенный кодек</string>
+    <string name="codec_generic">кодек %1$d</string>
+    <string name="rate_default">частота по умолчанию</string>
+    <string name="rate_hex">частота 0x%1$s</string>
+    <string name="bits_default">битность по умолчанию</string>
+    <string name="bits_hex">битность 0x%1$s</string>
+    <string name="channels_default">каналы по умолчанию</string>
+    <string name="channels_hex">каналы 0x%1$s</string>
+    <string name="channel_mono">моно</string>
+    <string name="channel_stereo">стерео</string>
+</resources>

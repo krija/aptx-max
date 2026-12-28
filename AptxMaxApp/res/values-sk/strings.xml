@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MainActivity: buttons -->
+    <string name="btn_enable_best">Zapnúť najlepší kodek</string>
+    <string name="btn_check">Skontrolovať kodek</string>
+    <string name="btn_start_shizuku">Spustiť Shizuku</string>
+    <string name="btn_grant">Udeliť povolenie</string>
+
+    <!-- MainActivity: state line -->
+    <string name="state_not_running">Shizuku: nespustené</string>
+    <string name="state_need_permission">Shizuku: spustené, treba povolenie</string>
+    <string name="state_ready_service">Shizuku: pripravené, shell-služba pripojená</string>
+    <string name="state_ready">Shizuku: pripravené</string>
+
+    <!-- MainActivity: log messages -->
+    <string name="log_intro">Pripoj ľubovoľné A2DP slúchadlá, spusti Shizuku a ťukni na \"Zapnúť najlepší kodek\".\n</string>
+    <string name="perm_granted">Povolenie Shizuku udelené.</string>
+    <string name="perm_denied">Povolenie Shizuku zamietnuté.</string>
+    <string name="svc_connected">Shell-služba pripojená.</string>
+    <string name="svc_disconnected">Shell-služba odpojená.</string>
+    <string name="shizuku_not_running">Shizuku nebeží. Najprv spusti Shizuku.</string>
+    <string name="requesting_permission">Žiadam povolenie Shizuku\u2026</string>
+    <string name="connecting_service">Pripájam shell-službu\u2026</string>
+    <string name="applying_best">Zapínam najlepší dostupný kodek\u2026</string>
+    <string name="reading_current">Čítam aktuálny kodek\u2026</string>
+    <string name="shizuku_not_installed">Aplikácia Shizuku nie je nainštalovaná.</string>
+    <string name="opening_shizuku">Otváram Shizuku\u2026</string>
+
+    <!-- Service: errors -->
+    <string name="err_no_a2dp">Nenašli sa pripojené A2DP slúchadlá. Najprv pripoj slúchadlá.</string>
+    <string name="err_no_codecs">Pripojené zariadenie nehlási dostupné A2DP kodeky.</string>
+    <string name="result_none">Žiadny výsledok.</string>
+    <string name="device_fallback">Bluetooth zariadenie</string>
+
+    <!-- Service: report labels -->
+    <string name="lbl_device">Zariadenie</string>
+    <string name="lbl_was">Bolo</string>
+    <string name="lbl_requested">Požadované</string>
+    <string name="lbl_selectable">Voliteľné</string>
+    <string name="lbl_explicit_lossless">Explicitný Lossless</string>
+    <string name="lbl_became">Teraz</string>
+    <string name="lbl_current_codec">Aktuálny kodek</string>
+    <string name="lbl_best_available">Najlepší dostupný</string>
+    <string name="lbl_connected_count">Pripojených A2DP zariadení</string>
+
+    <!-- Service: codec / capability descriptions -->
+    <string name="val_unknown">neznáme</string>
+    <string name="codec_extended">rozšírený kodek</string>
+    <string name="codec_generic">kodek %1$d</string>
+    <string name="rate_default">predvolená frekvencia</string>
+    <string name="rate_hex">frekvencia 0x%1$s</string>
+    <string name="bits_default">predvolená bitová hĺbka</string>
+    <string name="bits_hex">bitová hĺbka 0x%1$s</string>
+    <string name="channels_default">predvolené kanály</string>
+    <string name="channels_hex">kanály 0x%1$s</string>
+    <string name="channel_mono">mono</string>
+    <string name="channel_stereo">stereo</string>
+</resources>

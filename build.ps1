@@ -120,7 +120,8 @@ Get-ChildItem -LiteralPath (Join-Path $App "libs") -Filter "*.aar" | ForEach-Obj
     }
 }
 
-& $Aapt2 compile --legacy -o $ResCompiled (Join-Path $App "res\values\styles.xml")
+$ResZip = Join-Path $Build "res.zip"
+& $Aapt2 compile --legacy --dir (Join-Path $App "res") -o $ResZip
 Assert-LastExitCode "aapt2 compile"
 
 $UnsignedApk = Join-Path $Build "aptx-max-unsigned.apk"
@@ -132,15 +133,16 @@ $LinkArgs = @(
     "--min-sdk-version", "36",
     "--target-sdk-version", "36",
     "--auto-add-overlay",
-    "--java", $Generated
+    "--java", $Generated,
+    "-R", $ResZip
 )
-Get-ChildItem -LiteralPath $ResCompiled -Filter "*.flat" | ForEach-Object {
-    $LinkArgs += @("-R", $_.FullName)
-}
 & $Aapt2 @LinkArgs
 Assert-LastExitCode "aapt2 link"
 
-$SourceFiles = Get-ChildItem -LiteralPath (Join-Path $App "src") -Recurse -Filter "*.java" |
+$SourceFiles = @()
+$SourceFiles += Get-ChildItem -LiteralPath (Join-Path $App "src") -Recurse -Filter "*.java" |
+    ForEach-Object { $_.FullName }
+$SourceFiles += Get-ChildItem -LiteralPath $Generated -Recurse -Filter "*.java" -ErrorAction SilentlyContinue |
     ForEach-Object { $_.FullName }
 $ClassPath = ($CompileClasspath.ToArray() -join ";")
 & $Javac -encoding UTF-8 -source 8 -target 8 -bootclasspath $AndroidJar -classpath $ClassPath -d $Classes $SourceFiles

@@ -5,7 +5,6 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.os.Parcel;
@@ -60,9 +59,9 @@ public final class MainActivity extends Activity {
                         public void run() {
                             updateState();
                             if (grantResult == PackageManager.PERMISSION_GRANTED) {
-                                appendLog("Разрешение Shizuku выдано.");
+                                appendLog(getString(R.string.perm_granted));
                             } else {
-                                appendLog("Разрешение Shizuku отклонено.");
+                                appendLog(getString(R.string.perm_denied));
                             }
                         }
                     });
@@ -79,7 +78,7 @@ public final class MainActivity extends Activity {
                 @Override
                 public void run() {
                     setBusy(false);
-                    appendLog("Shell-сервис подключен.");
+                    appendLog(getString(R.string.svc_connected));
                     if (transaction != 0) {
                         runRemote(transaction);
                     }
@@ -93,7 +92,7 @@ public final class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    appendLog("Shell-сервис отключен.");
+                    appendLog(getString(R.string.svc_disconnected));
                     updateState();
                 }
             });
@@ -121,12 +120,12 @@ public final class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(20), dp(20), dp(20), dp(20));
-        root.setBackgroundColor(Color.rgb(246, 247, 249));
+        root.setBackgroundColor(getColor(R.color.bg_root));
 
         TextView title = new TextView(this);
-        title.setText("aptX Max");
+        title.setText(getString(R.string.app_name));
         title.setTextSize(28);
-        title.setTextColor(Color.rgb(17, 24, 39));
+        title.setTextColor(getColor(R.color.text_title));
         title.setGravity(Gravity.START);
         title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         root.addView(title, new LinearLayout.LayoutParams(
@@ -134,13 +133,13 @@ public final class MainActivity extends Activity {
 
         stateView = new TextView(this);
         stateView.setTextSize(15);
-        stateView.setTextColor(Color.rgb(55, 65, 81));
+        stateView.setTextColor(getColor(R.color.text_secondary));
         stateView.setPadding(0, dp(10), 0, dp(16));
         root.addView(stateView, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         actionButton = new Button(this);
-        actionButton.setText("Включить лучший кодек");
+        actionButton.setText(getString(R.string.btn_enable_best));
         actionButton.setAllCaps(false);
         actionButton.setTextSize(17);
         actionButton.setOnClickListener(new View.OnClickListener() {
@@ -156,7 +155,7 @@ public final class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(54)));
 
         checkButton = new Button(this);
-        checkButton.setText("Проверить кодек");
+        checkButton.setText(getString(R.string.btn_check));
         checkButton.setAllCaps(false);
         checkButton.setTextSize(16);
         checkButton.setOnClickListener(new View.OnClickListener() {
@@ -175,13 +174,13 @@ public final class MainActivity extends Activity {
 
         logView = new TextView(this);
         logView.setTextSize(13);
-        logView.setTextColor(Color.rgb(31, 41, 55));
+        logView.setTextColor(getColor(R.color.text_log));
         logView.setPadding(dp(12), dp(12), dp(12), dp(12));
-        logView.setText("Подключи любые A2DP-наушники, запусти Shizuku и нажми \"Включить лучший кодек\".\n");
+        logView.setText(getString(R.string.log_intro));
         logView.setMovementMethod(new ScrollingMovementMethod());
 
         ScrollView scrollView = new ScrollView(this);
-        scrollView.setBackgroundColor(Color.WHITE);
+        scrollView.setBackgroundColor(getColor(R.color.bg_card));
         scrollView.addView(logView);
         LinearLayout.LayoutParams logParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f);
@@ -193,13 +192,13 @@ public final class MainActivity extends Activity {
 
     private boolean ensureReady(int transaction) {
         if (!isShizukuRunning()) {
-            appendLog("Shizuku не запущен. Сначала запусти Shizuku.");
+            appendLog(getString(R.string.shizuku_not_running));
             openShizukuManager();
             updateState();
             return false;
         }
         if (!hasShizukuPermission()) {
-            appendLog("Запрашиваю разрешение Shizuku...");
+            appendLog(getString(R.string.requesting_permission));
             Shizuku.requestPermission(REQUEST_SHIZUKU);
             return false;
         }
@@ -213,7 +212,7 @@ public final class MainActivity extends Activity {
     private void bindUserService(int transaction) {
         pendingTransaction = transaction;
         setBusy(true);
-        appendLog("Подключаю shell-сервис...");
+        appendLog(getString(R.string.connecting_service));
         serviceArgs = new Shizuku.UserServiceArgs(
                 new ComponentName(getPackageName(), AptxUserService.class.getName()))
                 .daemon(false)
@@ -231,8 +230,8 @@ public final class MainActivity extends Activity {
         }
         setBusy(true);
         appendLog(transaction == TRANSACTION_APPLY_MAX
-                ? "Включаю лучший доступный кодек..."
-                : "Читаю текущий кодек...");
+                ? getString(R.string.applying_best)
+                : getString(R.string.reading_current));
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -278,19 +277,19 @@ public final class MainActivity extends Activity {
 
     private void updateState() {
         if (!isShizukuRunning()) {
-            stateView.setText("Shizuku: не запущен");
-            actionButton.setText("Запустить Shizuku");
+            stateView.setText(getString(R.string.state_not_running));
+            actionButton.setText(getString(R.string.btn_start_shizuku));
             return;
         }
         if (!hasShizukuPermission()) {
-            stateView.setText("Shizuku: запущен, нужно разрешение");
-            actionButton.setText("Дать разрешение");
+            stateView.setText(getString(R.string.state_need_permission));
+            actionButton.setText(getString(R.string.btn_grant));
             return;
         }
         stateView.setText(userService != null && userService.isBinderAlive()
-                ? "Shizuku: готово, shell-сервис подключен"
-                : "Shizuku: готово");
-        actionButton.setText("Включить лучший кодек");
+                ? getString(R.string.state_ready_service)
+                : getString(R.string.state_ready));
+        actionButton.setText(getString(R.string.btn_enable_best));
     }
 
     private boolean isShizukuRunning() {
@@ -312,10 +311,10 @@ public final class MainActivity extends Activity {
     private void openShizukuManager() {
         Intent intent = getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api");
         if (intent == null) {
-            appendLog("Приложение Shizuku не установлено.");
+            appendLog(getString(R.string.shizuku_not_installed));
             return;
         }
-        appendLog("Открываю Shizuku...");
+        appendLog(getString(R.string.opening_shizuku));
         startActivity(intent);
     }
 

@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothCodecStatus;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothProfile;
 import android.content.Context;
+import android.content.res.Resources;
 import android.os.Binder;
 import android.os.IBinder;
 import android.os.Parcel;
@@ -51,6 +52,37 @@ public final class AptxUserService extends Binder {
     }
 
     public void destroy() {
+    }
+
+    private static volatile Resources appResources;
+
+    private static Resources res() {
+        Resources r = appResources;
+        if (r != null) {
+            return r;
+        }
+        try {
+            Context base = serviceContext;
+            if (base == null) {
+                base = getSystemContext();
+            }
+            Context app = base.createPackageContext("com.nowwwki.aptxmax", 0);
+            r = app.getResources();
+            appResources = r;
+        } catch (Throwable ignored) {
+            r = null;
+        }
+        return r;
+    }
+
+    private static String str(int resId) {
+        Resources r = res();
+        return r != null ? r.getString(resId) : "";
+    }
+
+    private static String str(int resId, Object... args) {
+        Resources r = res();
+        return r != null ? r.getString(resId, args) : "";
     }
 
     @Override
@@ -134,14 +166,14 @@ public final class AptxUserService extends Binder {
         if (error[0] != null) {
             throw new RuntimeException(error[0]);
         }
-        return result[0] == null ? "No result." : result[0];
+        return result[0] == null ? str(R.string.result_none) : result[0];
     }
 
     private static String handleA2dp(BluetoothAdapter adapter, BluetoothA2dp a2dp, boolean apply)
             throws Exception {
         List<DeviceChoice> choices = collectConnectedDevices(a2dp, adapter);
         if (choices.isEmpty()) {
-            throw new IllegalStateException("Подключенные A2DP-наушники не найдены. Сначала подключи наушники.");
+            throw new IllegalStateException(str(R.string.err_no_a2dp));
         }
 
         if (!apply) {
@@ -150,7 +182,7 @@ public final class AptxUserService extends Binder {
 
         DeviceChoice target = chooseBestDevice(choices);
         if (target == null || target.bestCodec == null) {
-            throw new IllegalStateException("Подключенное устройство не сообщает доступные A2DP-кодеки.");
+            throw new IllegalStateException(str(R.string.err_no_codecs));
         }
 
         BluetoothDevice device = target.device;
@@ -166,13 +198,13 @@ public final class AptxUserService extends Binder {
         Thread.sleep(1200);
         BluetoothCodecStatus after = getCodecStatus(a2dp, device);
 
-        return "Устройство: " + safeName(device)
-                + "\nБыло: " + describe(before)
-                + "\nЗапрошено: " + describe(requested)
-                + "\nДоступно для выбора: " + target.bestCodec.selectable
-                + "\nЯвный Lossless: " + target.bestCodec.explicitLossless
+        return str(R.string.lbl_device) + ": " + safeName(device)
+                + "\n" + str(R.string.lbl_was) + ": " + describe(before)
+                + "\n" + str(R.string.lbl_requested) + ": " + describe(requested)
+                + "\n" + str(R.string.lbl_selectable) + ": " + target.bestCodec.selectable
+                + "\n" + str(R.string.lbl_explicit_lossless) + ": " + target.bestCodec.explicitLossless
                 + "\nsetCodecConfigPreference: " + setResult
-                + "\nСтало: " + describe(after);
+                + "\n" + str(R.string.lbl_became) + ": " + describe(after);
     }
 
     private static List<DeviceChoice> collectConnectedDevices(BluetoothA2dp a2dp, BluetoothAdapter adapter)
@@ -276,14 +308,14 @@ public final class AptxUserService extends Binder {
 
     private static String describe(BluetoothCodecStatus status) {
         if (status == null || status.getCodecConfig() == null) {
-            return "неизвестно";
+            return str(R.string.val_unknown);
         }
         return describe(status.getCodecConfig());
     }
 
     private static String describe(BluetoothCodecConfig config) {
         if (config == null) {
-            return "неизвестно";
+            return str(R.string.val_unknown);
         }
         return codecName(config)
                 + " / " + sampleRate(config.getSampleRate())
@@ -294,17 +326,17 @@ public final class AptxUserService extends Binder {
 
     private static String describeConnectedDevices(List<DeviceChoice> choices) {
         StringBuilder builder = new StringBuilder();
-        builder.append("Подключенных A2DP-устройств: ").append(choices.size());
+        builder.append(str(R.string.lbl_connected_count)).append(": ").append(choices.size());
         for (DeviceChoice choice : choices) {
-            builder.append("\n\nУстройство: ").append(safeName(choice.device));
-            builder.append("\nТекущий кодек: ").append(describe(choice.status));
-            builder.append("\nЛучший доступный: ");
+            builder.append("\n\n").append(str(R.string.lbl_device)).append(": ").append(safeName(choice.device));
+            builder.append("\n").append(str(R.string.lbl_current_codec)).append(": ").append(describe(choice.status));
+            builder.append("\n").append(str(R.string.lbl_best_available)).append(": ");
             if (choice.bestCodec == null) {
-                builder.append("неизвестно");
+                builder.append(str(R.string.val_unknown));
             } else {
                 builder.append(describe(choice.bestCodec.config));
-                builder.append("\nДоступно для выбора: ").append(choice.bestCodec.selectable);
-                builder.append("\nЯвный Lossless: ").append(choice.bestCodec.explicitLossless);
+                builder.append("\n").append(str(R.string.lbl_selectable)).append(": ").append(choice.bestCodec.selectable);
+                builder.append("\n").append(str(R.string.lbl_explicit_lossless)).append(": ").append(choice.bestCodec.explicitLossless);
             }
         }
         return builder.toString();
@@ -345,14 +377,14 @@ public final class AptxUserService extends Binder {
             return "Opus";
         }
         if (codecType == BluetoothCodecConfig.SOURCE_CODEC_TYPE_INVALID) {
-            return "расширенный кодек";
+            return str(R.string.codec_extended);
         }
-        return "кодек " + codecType;
+        return str(R.string.codec_generic, codecType);
     }
 
     private static String sampleRate(int sampleRate) {
         if (sampleRate == BluetoothCodecConfig.SAMPLE_RATE_NONE) {
-            return "частота по умолчанию";
+            return str(R.string.rate_default);
         }
         StringBuilder builder = new StringBuilder();
         int known = 0;
@@ -365,12 +397,12 @@ public final class AptxUserService extends Binder {
         if (builder.length() > 0 && (sampleRate & ~known) == 0) {
             return builder.append(" kHz").toString();
         }
-        return "частота 0x" + Integer.toHexString(sampleRate);
+        return str(R.string.rate_hex, Integer.toHexString(sampleRate));
     }
 
     private static String bits(int bits) {
         if (bits == BluetoothCodecConfig.BITS_PER_SAMPLE_NONE) {
-            return "битность по умолчанию";
+            return str(R.string.bits_default);
         }
         StringBuilder builder = new StringBuilder();
         int known = 0;
@@ -380,26 +412,26 @@ public final class AptxUserService extends Binder {
         if (builder.length() > 0 && (bits & ~known) == 0) {
             return builder.append("-bit").toString();
         }
-        return "битность 0x" + Integer.toHexString(bits);
+        return str(R.string.bits_hex, Integer.toHexString(bits));
     }
 
     private static String channel(int channel) {
         if (channel == BluetoothCodecConfig.CHANNEL_MODE_NONE) {
-            return "каналы по умолчанию";
+            return str(R.string.channels_default);
         }
         StringBuilder builder = new StringBuilder();
         int known = 0;
-        known |= appendChannel(builder, channel, MONO, "моно");
-        known |= appendChannel(builder, channel, STEREO, "стерео");
+        known |= appendChannel(builder, channel, MONO, str(R.string.channel_mono));
+        known |= appendChannel(builder, channel, STEREO, str(R.string.channel_stereo));
         if (builder.length() > 0 && (channel & ~known) == 0) {
             return builder.toString();
         }
-        return "каналы 0x" + Integer.toHexString(channel);
+        return str(R.string.channels_hex, Integer.toHexString(channel));
     }
 
     private static String safeName(BluetoothDevice device) {
         String name = device.getName();
-        return name == null ? "Bluetooth device" : name;
+        return name == null ? str(R.string.device_fallback) : name;
     }
 
     private static int scoreCodec(BluetoothCodecConfig config) {

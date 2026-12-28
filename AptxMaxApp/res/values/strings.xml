@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">aptX Max</string>
+
+    <!-- MainActivity: buttons -->
+    <string name="btn_enable_best">Enable best codec</string>
+    <string name="btn_check">Check codec</string>
+    <string name="btn_start_shizuku">Start Shizuku</string>
+    <string name="btn_grant">Grant permission</string>
+
+    <!-- MainActivity: state line -->
+    <string name="state_not_running">Shizuku: not running</string>
+    <string name="state_need_permission">Shizuku: running, permission required</string>
+    <string name="state_ready_service">Shizuku: ready, shell service connected</string>
+    <string name="state_ready">Shizuku: ready</string>
+
+    <!-- MainActivity: log messages -->
+    <string name="log_intro">Connect any A2DP headphones, start Shizuku and tap \"Enable best codec\".\n</string>
+    <string name="perm_granted">Shizuku permission granted.</string>
+    <string name="perm_denied">Shizuku permission denied.</string>
+    <string name="svc_connected">Shell service connected.</string>
+    <string name="svc_disconnected">Shell service disconnected.</string>
+    <string name="shizuku_not_running">Shizuku is not running. Start Shizuku first.</string>
+    <string name="requesting_permission">Requesting Shizuku permission\u2026</string>
+    <string name="connecting_service">Connecting to the shell service\u2026</string>
+    <string name="applying_best">Enabling the best available codec\u2026</string>
+    <string name="reading_current">Reading the current codec\u2026</string>
+    <string name="shizuku_not_installed">The Shizuku app is not installed.</string>
+    <string name="opening_shizuku">Opening Shizuku\u2026</string>
+
+    <!-- Service: errors -->
+    <string name="err_no_a2dp">No connected A2DP headphones found. Connect headphones first.</string>
+    <string name="err_no_codecs">The connected device does not report available A2DP codecs.</string>
+    <string name="result_none">No result.</string>
+    <string name="device_fallback">Bluetooth device</string>
+
+    <!-- Service: report labels -->
+    <string name="lbl_device">Device</string>
+    <string name="lbl_was">Was</string>
+    <string name="lbl_requested">Requested</string>
+    <string name="lbl_selectable">Selectable</string>
+    <string name="lbl_explicit_lossless">Explicit Lossless</string>
+    <string name="lbl_became">Became</string>
+    <string name="lbl_current_codec">Current codec</string>
+    <string name="lbl_best_available">Best available</string>
+    <string name="lbl_connected_count">Connected A2DP devices</string>
+
+    <!-- Service: codec / capability descriptions -->
+    <string name="val_unknown">unknown</string>
+    <string name="codec_extended">extended codec</string>
+    <string name="codec_generic">codec %1$d</string>
+    <string name="rate_default">default sample rate</string>
+    <string name="rate_hex">sample rate 0x%1$s</string>
+    <string name="bits_default">default bit depth</string>
+    <string name="bits_hex">bit depth 0x%1$s</string>
+    <string name="channels_default">default channels</string>
+    <string name="channels_hex">channels 0x%1$s</string>
+    <string name="channel_mono">mono</string>
+    <string name="channel_stereo">stereo</string>
+</resources>
